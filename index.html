@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Speaker Notes">
+    <meta name="color-scheme" content="light">
+    <meta name="format-detection" content="telephone=no">
     <meta name="theme-color" content="#ffffff">
     <title>Speaker Notes</title>
     <link rel="manifest" href="manifest.json">
@@ -23,18 +26,21 @@
             height: 100%;
             width: 100%;
             overflow: hidden;
+            overscroll-behavior: none;
             background: #ffffff;
-            font-family: sans-serif;
+            color-scheme: light;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
             touch-action: manipulation;
         }
 
         .screen {
             position: fixed;
             top: 0;
+            right: 0;
+            bottom: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
             display: none;
             overflow: hidden;
         }
@@ -51,7 +57,7 @@
 
         #slide-counter {
             position: absolute;
-            top: max(10px, env(safe-area-inset-top));
+            top: max(8px, env(safe-area-inset-top));
             left: 0;
             width: 100%;
             text-align: center;
@@ -70,10 +76,12 @@
             flex-direction: column;
             justify-content: center;
             align-items: stretch;
-            padding: 50px 30px;
+            /* Room for the counter on top; safe-area keeps text clear of the
+               punch-hole camera and the gesture bar on Android. */
+            padding: calc(44px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
             color: #000000;
             font-size: 26px;
-            line-height: 1.6;
+            line-height: 1.5;
             text-align: left;
             overflow-wrap: normal;
             -webkit-hyphens: auto;
@@ -81,32 +89,24 @@
             user-select: none;
             -webkit-user-select: none;
             overflow: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
         }
 
-        .tap-zone {
-            position: absolute;
-            top: 0;
-            height: 100%;
-            width: 50%;
-            z-index: 5;
-            cursor: pointer;
-        }
-
-        #tap-left {
-            left: 0;
-        }
-
-        #tap-right {
-            right: 0;
+        /* Very long notes that still overflow at the smallest font become
+           scrollable instead of being clipped at the bottom. */
+        #slide-content.scrollable {
+            justify-content: flex-start;
+            overflow-y: auto;
         }
 
         #gear-btn {
             position: absolute;
-            bottom: max(30px, env(safe-area-inset-bottom) + 10px);
-            right: max(20px, env(safe-area-inset-right));
+            bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
+            right: max(18px, env(safe-area-inset-right));
             z-index: 10;
-            width: 50px;
-            height: 50px;
+            width: 52px;
+            height: 52px;
             background: none;
             border: none;
             opacity: 0.35;
@@ -347,9 +347,7 @@
     <!-- Presentation Mode -->
     <div id="presentation" class="screen active">
         <div id="slide-counter">Slide 1 of 1</div>
-        <div id="slide-content">Tap the gear icon below to add your slide notes.</div>
-        <div id="tap-left" class="tap-zone"></div>
-        <div id="tap-right" class="tap-zone"></div>
+        <div id="slide-content" lang="ru">Tap the gear icon below to add your slide notes.</div>
         <button id="gear-btn" aria-label="Edit Mode">
             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.49l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
@@ -414,8 +412,6 @@
             const slideContent = document.getElementById('slide-content');
             const notesInput = document.getElementById('notes-input');
             const gearBtn = document.getElementById('gear-btn');
-            const tapLeft = document.getElementById('tap-left');
-            const tapRight = document.getElementById('tap-right');
             const saveBtn = document.getElementById('save-btn');
             const deckSelect = document.getElementById('deck-select');
             const deckNew = document.getElementById('deck-new');
@@ -557,10 +553,14 @@
                 const text = slides[currentIndex];
                 slideContent.innerHTML = '';
                 slideContent.style.textAlign = '';
+                slideContent.classList.remove('scrollable');
+                slideContent.scrollTop = 0;
 
                 const newlineIndex = text.indexOf('\n');
                 if (newlineIndex === -1) {
-                    slideContent.style.textAlign = 'center';
+                    // Short cues look better centered; long paragraphs are
+                    // easier to read left-aligned.
+                    slideContent.style.textAlign = text.length > 160 ? 'left' : 'center';
                     slideContent.textContent = text;
                 } else {
                     const first = text.substring(0, newlineIndex);
@@ -597,6 +597,12 @@
                     // wrap it rather than clip.
                     if (slideContent.scrollWidth > slideContent.clientWidth) {
                         slideContent.style.overflowWrap = 'break-word';
+                    }
+                    // Notes longer than one screen even at 13px: scroll instead
+                    // of silently cutting off the end.
+                    if (slideContent.scrollHeight > slideContent.clientHeight + 1) {
+                        slideContent.classList.add('scrollable');
+                        slideContent.scrollTop = 0;
                     }
                 });
             }
@@ -650,6 +656,11 @@
                 renderSlide();
                 requestWakeLock();
                 tryStartMediaAudio();
+                // Android: keep a history entry so the system back gesture can
+                // step through slides instead of closing the installed app.
+                if (!history.state || history.state.sn !== 'presentation') {
+                    try { history.pushState({ sn: 'presentation' }, ''); } catch (e) {}
+                }
             }
 
             function handleSave() {
@@ -798,27 +809,23 @@
             // Navigation
             let suppressClick = false;
 
-            tapRight.addEventListener('click', function(e) {
-                e.preventDefault();
+            // One tap handler instead of two invisible overlays, so long notes
+            // can scroll vertically on Android without the overlay eating the gesture.
+            presentationScreen.addEventListener('click', function(e) {
+                if (e.target.closest('#gear-btn')) return;
                 if (suppressClick) {
                     suppressClick = false;
                     return;
                 }
-                nextSlide();
-            });
-
-            tapLeft.addEventListener('click', function(e) {
-                e.preventDefault();
-                if (suppressClick) {
-                    suppressClick = false;
-                    return;
-                }
-                prevSlide();
+                if (e.clientX < window.innerWidth / 2) prevSlide();
+                else nextSlide();
             });
 
             // Swipe anywhere on the presentation screen — eyes-free, one-handed:
             // the thumb doesn't need to hit a particular half of the screen.
+            // The outer 24px are left to Android's own back gesture.
             const SWIPE_THRESHOLD = 40;
+            const EDGE_GUARD = 24;
             let touchStartX = null;
             let touchStartY = null;
 
@@ -828,7 +835,12 @@
                     touchStartX = null;
                     return;
                 }
-                touchStartX = e.touches[0].clientX;
+                const x = e.touches[0].clientX;
+                if (x < EDGE_GUARD || x > window.innerWidth - EDGE_GUARD) {
+                    touchStartX = null;
+                    return;
+                }
+                touchStartX = x;
                 touchStartY = e.touches[0].clientY;
             }, { passive: true });
 
@@ -873,6 +885,18 @@
                 } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
                     e.preventDefault();
                     prevSlide();
+                }
+            });
+
+            // Android system back / edge-swipe gesture: treat it as "previous
+            // slide" instead of letting the OS close the app mid-talk.
+            window.addEventListener('popstate', function() {
+                if (!presentationScreen.classList.contains('active')) return;
+                if (currentIndex > 0) {
+                    prevSlide();
+                    try { history.pushState({ sn: 'presentation' }, ''); } catch (e) {}
+                } else {
+                    showEditMode();
                 }
             });
 
@@ -979,6 +1003,16 @@
                     navigator.serviceWorker.register('sw.js').catch(function() {});
                 });
             }
+
+            // Ask Android not to evict the notes when storage gets tight.
+            if (navigator.storage && navigator.storage.persist) {
+                navigator.storage.persist().catch(function() {});
+            }
+
+            try {
+                history.replaceState({ sn: 'app' }, '');
+                history.pushState({ sn: 'presentation' }, '');
+            } catch (e) {}
 
             loadApp();
         })();
