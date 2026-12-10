@@ -1,5 +1,5 @@
 // Cache-first service worker: after the first load the app works fully offline.
-const CACHE = 'speaker-notes-v7';
+const CACHE = 'speaker-notes-v8';
 const ASSETS = [
     './',
     './index.html',
